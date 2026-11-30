@@ -38,8 +38,9 @@ export function ArticleCard({
             alt={article.cover_alt?.trim() || article.title}
             className="object-cover transition duration-300 group-hover:scale-[1.04]"
             fill
+            optimizeRemote
             priority={priority}
-            sizes="(min-width: 1280px) 250px, (min-width: 768px) 33vw, 100vw"
+            sizes="(min-width: 1280px) 420px, (min-width: 768px) 50vw, calc(100vw - 2rem)"
             src={imageSrc}
           />
         ) : (

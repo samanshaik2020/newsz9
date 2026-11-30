@@ -15,6 +15,7 @@ export function BrandLogo({
     <Image
       alt="NEWSZ9"
       className={className}
+      fetchPriority={eager ? "low" : undefined}
       height={logo.height}
       loading={eager ? "eager" : "lazy"}
       src={logo.src}

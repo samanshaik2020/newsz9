@@ -43,14 +43,14 @@ type SitemapArticle = ArticleListItem & Pick<Article, "content" | "content_kind"
   reviewers?: Pick<Author, "credentials"> | null;
 };
 
-export async function getPublicSitemapArticles(publishedSince?: Date): Promise<SitemapArticle[]> {
+export async function getPublicSitemapArticles(publishedSince?: Date, limit = publishedSince ? 1000 : Infinity): Promise<SitemapArticle[]> {
   noStore();
   const s = maybeCreateClient();
   if (!s) return [];
 
   const fields = `${listFields},content,categories(*),authors!articles_author_id_fkey(id,name,role)`;
   const now = new Date().toISOString();
-  const pageSize = 100;
+  const pageSize = Math.min(100, Math.max(20, limit));
   const articles: SitemapArticle[] = [];
   for (let offset = 0; ; offset += pageSize) {
     const query = (select: string) => {
@@ -64,10 +64,9 @@ export async function getPublicSitemapArticles(publishedSince?: Date): Promise<S
 
     const batch = (data ?? []) as unknown as SitemapArticle[];
     articles.push(...batch.filter((article) => isPublicArticlePage(article) && isIndexableArticle(article) && (!publishedSince || article.content_kind !== "sponsored")));
-    if (batch.length < pageSize) break;
+    if (batch.length < pageSize || (articles.length >= limit && uniqueArticles(articles).length >= limit)) break;
   }
-  const unique = uniqueArticles(articles);
-  return publishedSince ? unique.slice(0, 1000) : unique;
+  return uniqueArticles(articles).slice(0, limit);
 }
 export const getArticleBySlug = cache(async function getArticleBySlug(slug: string): Promise<Article | null> {
   noStore(); const s = maybeCreateClient(); if (!s) return null;

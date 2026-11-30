@@ -28,7 +28,9 @@ function CompactHeroItem({ article }: { article: ArticleListItem }) {
           <Image
             alt={article.cover_alt?.trim() || article.title}
             className="object-cover transition duration-300 group-hover:scale-[1.04]"
+            fetchPriority="low"
             fill
+            optimizeRemote
             sizes="112px"
             src={imageSrc}
           />
@@ -83,9 +85,10 @@ export function HeroSplit({
             <Image
               alt={featured.cover_alt?.trim() || featured.title}
               className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+              fetchPriority="high"
               height={500}
+              loading="eager"
               optimizeRemote
-              preload
               sizes="(min-width: 1280px) 560px, (min-width: 1024px) 45vw, calc(100vw - 2rem)"
               src={imageSrc}
               width={800}

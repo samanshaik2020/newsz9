@@ -2,7 +2,7 @@
 
 The canonical production URL is `https://www.newsz9.com`. Set `NEXT_PUBLIC_SITE_URL` to that origin if it is configured in Vercel. In the Vercel project's Domains settings, set the redirect from `newsz9.com` to `www.newsz9.com` to HTTP 308 Permanent Redirect. The hosting redirect runs before the application's own redirect, so updating the application alone will leave a hosting-level 307 in place.
 
-Submit `https://www.newsz9.com/sitemap.xml` and `https://www.newsz9.com/news-sitemap.xml` in the verified Google Search Console property after production deployment. The news sitemap contains indexable Telugu stories published within the past 48 hours and can be empty between publication runs. Both sitemaps are listed in `robots.txt`.
+Submit `https://www.newsz9.com/sitemap.xml` and `https://www.newsz9.com/news-sitemap.xml` in the verified Google Search Console property after production deployment. News markup applies to indexable Telugu stories published within the past 48 hours. When no story qualifies, the latest indexable story appears as a standard sitemap URL without news markup. Both sitemaps are listed in `robots.txt`.
 
 Set `NEWSZ9_SOCIAL_PROFILES` to a comma-separated list of verified official HTTPS profile URLs once they are available. These URLs populate the publisher's `sameAs` structured data.
 

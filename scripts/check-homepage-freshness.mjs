@@ -86,12 +86,14 @@ const newsRows = [
   { ...story("old", oldDate), title: "గతంలోని వార్తా వివరాలు" },
   { ...story("future", "2099-01-01T00:00:00Z"), title: "భవిష్యత్తులో ప్రచురించే వార్త" },
 ];
+let hasRecentStories = true;
 globalThis.fetch = async (resource) => {
   const url = new URL(typeof resource === "string" ? resource : resource.url);
   assert.equal(url.pathname, "/rest/v1/articles");
   assert.equal(url.searchParams.get("language"), "eq.te");
   assert.equal(url.searchParams.get("status"), "eq.published");
   const [end, start] = url.searchParams.getAll("published_at").map((filter) => Date.parse(filter.slice(4)));
+  if (!hasRecentStories) return Response.json(Number.isFinite(start) ? [] : [newsRows.find((story) => story.id === "old")]);
   assert.equal(Math.round((end - start) / 3_600_000), 48);
   return Response.json(newsRows.filter((article) => article.status === "published" && Date.parse(article.published_at) >= start && Date.parse(article.published_at) <= end));
 };
@@ -103,3 +105,9 @@ assert.ok(newsXml.includes(`<news:publication_date>${recentDate}</news:publicati
 assert.ok(newsXml.includes("తాజా వార్తా వివరాలు &amp; అభిప్రాయాలు"));
 assert.deepEqual([...newsXml.matchAll(/<loc>[^<]+\/article\/story-([^<]+)<\/loc>/g)].map((match) => match[1]), ["recent", "reviewed-health"]);
 console.log("PASS news sitemap includes recent indexable stories, preserves publication dates and escapes XML");
+hasRecentStories = false;
+response = await getNewsSitemap();
+const quietNewsXml = await response.text();
+assert.match(quietNewsXml, /<url><loc>[^<]+\/article\/story-old<\/loc><\/url>/);
+assert.ok(!quietNewsXml.includes("<news:news>"));
+console.log("PASS the news sitemap has a regular URL without fresh news metadata between publications");
