@@ -4,6 +4,7 @@ import { requireAdmin, requireServiceClient } from "@/lib/admin-api";
 import { clearBreakingNewsCaches } from "@/lib/cache";
 import { getAdminBreakingNews } from "@/lib/data";
 import { sendPushNotification } from "@/lib/onesignal";
+import { SITE_URL } from "@/lib/site-config";
 import type { BreakingNewsFormInput } from "@/types";
 
 export async function GET(request: Request) {
@@ -48,11 +49,10 @@ export async function POST(request: Request) {
 
   // Send push notification for active breaking news
   if (data && (body.is_active ?? true)) {
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://newsz9.com";
     sendPushNotification({
       title: "Breaking News",
       message: headline,
-      url: body.url?.trim() || siteUrl,
+      url: body.url?.trim() || SITE_URL,
     }).catch(() => {});
   }
 

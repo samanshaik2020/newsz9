@@ -11,7 +11,6 @@ export default function Template4({ article }: { article: Article }) {
   const coverImage = getImageSrc(article.cover_image);
   const imageSrc = coverImage ?? NEWSZ9_WORDMARK.src;
   const categoryName = categoryDisplayName(article.categories, "Latest News");
-  const authorName = article.authors?.name ?? "Editorial Team";
   const hasCover = Boolean(coverImage);
 
   return (
@@ -23,7 +22,8 @@ export default function Template4({ article }: { article: Article }) {
           alt={article.cover_alt || article.title}
           className={hasCover ? "object-cover" : "object-contain p-12 opacity-30"}
           fill
-          priority
+          optimizeRemote
+          preload
           sizes="100vw"
           src={imageSrc}
         />
@@ -46,9 +46,9 @@ export default function Template4({ article }: { article: Article }) {
             </p>
           ) : null}
           <div className="mt-5 flex items-center gap-3 text-sm">
-            <VerifiedAuthor inverse authorId={article.authors?.role !== "bot" ? article.author_id : null} name={authorName} />
+            <VerifiedAuthor inverse author={article.authors} />
             <span className="h-1 w-1 rounded-full bg-zinc-500" />
-            <time className="text-zinc-400">
+            <time className="text-zinc-400" dateTime={article.published_at ?? article.created_at}>
               {formatDate(article.published_at)}
             </time>
           </div>

@@ -87,6 +87,7 @@ export type ArticleListItem = Pick<
   | "slug"
   | "summary"
   | "cover_image"
+  | "cover_alt"
   | "language"
   | "status"
   | "views"

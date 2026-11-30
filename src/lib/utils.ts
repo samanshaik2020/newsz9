@@ -315,7 +315,7 @@ export function getImageSrc(value?: string | null) {
 export function processArticleHtml(html: string, sponsored = false): string {
   // Remove an editor-instruction block found inside a legacy imported article.
   const content = html.replace(/<h[1-6][^>]*>\s*Dashboard Setting Recommendations\s*<\/h[1-6]>\s*<ul\b[^>]*>[\s\S]*?<\/ul>/gi, "");
-  let clean = sanitizeArticleHtml(content);
+  let clean = sanitizeArticleHtml(content).replace(/<(\/?)h1(?=[\s>])/gi, "<$1h2");
   if (sponsored) clean = clean.replace(/<a\b[^>]*>/gi, (tag) => /href="https?:/i.test(tag) ? tag.replace(/\srel="[^"]*"/gi, "").replace(/>$/, ' rel="sponsored noopener noreferrer">') : tag);
   return clean.replace(/<img\b([^>]*)>/gi, (_match, attrs: string) => {
     let result = attrs;

@@ -11,6 +11,7 @@ const oldDate = "2020-01-01T00:00:00Z";
 const recentDate = new Date(Date.now() - 60_000).toISOString();
 const story = (id, published_at) => ({
   id, slug: `story-${id}`, title: `స్థానిక ప్రజలకు ఉపయోగపడే తాజా వార్తా వివరాలు ${id}`, summary: "తాజా వివరాలు",
+  content: "<p>ప్రజలకు ఉపయోగపడే తాజా వార్తా వివరాలు</p>",
   language: "te", status: "published", published_at, created_at: published_at,
   updated_at: published_at, cover_image: null, views: 0,
 });
@@ -73,3 +74,32 @@ assert.equal(response.status, 200);
 assert.deepEqual((await response.json()).articles, []);
 assert.equal((await GET(new Request("http://localhost/api/articles?limit=0"))).status, 400);
 console.log("PASS outages return a non-cacheable 503; valid empty feeds and pagination validation still work");
+
+const { GET: getNewsSitemap } = require("../.next/server/app/news-sitemap.xml/route.js").routeModule.userland;
+const newsRows = [
+  { ...story("recent", recentDate), title: "తాజా వార్తా వివరాలు & అభిప్రాయాలు" },
+  { ...story("reviewed-health", recentDate), title: "వైద్య సమీక్ష పూర్తయిన కథనం", categories: { slug: "health" }, editorial_reviewed: true, reviewers: { credentials: "MD" }, sources: [{ title: "Source", url: "https://example.com" }] },
+  { ...story("unreviewed-health", recentDate), title: "వైద్య సమీక్ష పెండింగులో ఉన్న కథనం", categories: { slug: "health" }, editorial_reviewed: true, sources: [{ title: "Source", url: "https://example.com" }] },
+  { ...story("sponsored", recentDate), title: "ప్రాయోజిత కథనం", content_kind: "sponsored" },
+  { ...story("nonpublic-copy", recentDate), title: "ఆంగ్లంలో ఉన్న కథనం", content: "English-only copy" },
+  { ...story("draft", recentDate), title: "ఇంకా ప్రచురించని వార్త", status: "draft" },
+  { ...story("old", oldDate), title: "గతంలోని వార్తా వివరాలు" },
+  { ...story("future", "2099-01-01T00:00:00Z"), title: "భవిష్యత్తులో ప్రచురించే వార్త" },
+];
+globalThis.fetch = async (resource) => {
+  const url = new URL(typeof resource === "string" ? resource : resource.url);
+  assert.equal(url.pathname, "/rest/v1/articles");
+  assert.equal(url.searchParams.get("language"), "eq.te");
+  assert.equal(url.searchParams.get("status"), "eq.published");
+  const [end, start] = url.searchParams.getAll("published_at").map((filter) => Date.parse(filter.slice(4)));
+  assert.equal(Math.round((end - start) / 3_600_000), 48);
+  return Response.json(newsRows.filter((article) => article.status === "published" && Date.parse(article.published_at) >= start && Date.parse(article.published_at) <= end));
+};
+response = await getNewsSitemap();
+assert.equal(response.status, 200);
+assert.match(response.headers.get("content-type"), /application\/xml/);
+const newsXml = await response.text();
+assert.ok(newsXml.includes(`<news:publication_date>${recentDate}</news:publication_date>`));
+assert.ok(newsXml.includes("తాజా వార్తా వివరాలు &amp; అభిప్రాయాలు"));
+assert.deepEqual([...newsXml.matchAll(/<loc>[^<]+\/article\/story-([^<]+)<\/loc>/g)].map((match) => match[1]), ["recent", "reviewed-health"]);
+console.log("PASS news sitemap includes recent indexable stories, preserves publication dates and escapes XML");

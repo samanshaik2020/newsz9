@@ -17,3 +17,10 @@ export function authorDisplayName(name: string) {
 export function publicAuthor(author?: Author | null): Author | null {
   return author ? { id: author.id, name: publicAuthorName(author.name), bio: author.bio, avatar_url: author.avatar_url, role: author.role, credentials: author.credentials, expertise: author.expertise } : null;
 }
+
+export function publicByline(author?: Pick<Author, "id" | "name" | "role"> | null) {
+  if (author && author.role !== "bot" && author.name.trim()) {
+    return { type: "Person", name: authorDisplayName(publicAuthorName(author.name.trim())), href: `/author/${author.id}` } as const;
+  }
+  return { type: "Organization", name: "NEWSZ9 Editorial Team", href: "/about-us" } as const;
+}

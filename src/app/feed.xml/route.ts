@@ -1,8 +1,9 @@
 import { getPublishedArticles } from "@/lib/data";
+import { articleUrl, SITE_URL } from "@/lib/site-config";
 import { stripHtml } from "@/lib/utils";
+import { escapeXml } from "@/lib/xml";
 
 export async function GET() {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://newsz9.com";
   const articles = await getPublishedArticles(50, 0, "te");
 
   const items = articles
@@ -14,11 +15,12 @@ export async function GET() {
       const description = article.summary
         ? escapeXml(stripHtml(article.summary))
         : escapeXml(article.title);
+      const url = escapeXml(articleUrl(article.slug));
 
       return `    <item>
       <title>${escapeXml(article.title)}</title>
-      <link>${escapeXml(`${siteUrl}/article/${encodeURIComponent(article.slug)}`)}</link>
-      <guid isPermaLink="true">${escapeXml(`${siteUrl}/article/${encodeURIComponent(article.slug)}`)}</guid>
+      <link>${url}</link>
+      <guid isPermaLink="true">${url}</guid>
       <description>${description}</description>
       <pubDate>${pubDate}</pubDate>
       ${article.categories?.name ? `<category>${escapeXml(article.categories.name)}</category>` : ""}
@@ -30,11 +32,11 @@ export async function GET() {
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>NEWSZ9</title>
-    <link>${siteUrl}</link>
+    <link>${SITE_URL}/</link>
     <description>Latest news and background for Telugu readers.</description>
     <language>te-in</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
-    <atom:link href="${siteUrl}/feed.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="${SITE_URL}/feed.xml" rel="self" type="application/rss+xml" />
 ${items}
   </channel>
 </rss>`;
@@ -45,13 +47,4 @@ ${items}
       "Cache-Control": "public, max-age=300, s-maxage=300",
     },
   });
-}
-
-function escapeXml(value: string) {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
 }

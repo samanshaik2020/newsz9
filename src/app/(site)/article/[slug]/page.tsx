@@ -5,15 +5,16 @@ import { notFound } from "next/navigation";
 import { after } from "next/server";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { ArticleRecommendations } from "@/components/site/ArticleRecommendations";
+import { JsonLd } from "@/components/site/JsonLd";
 import { ShareButtons } from "@/components/site/ShareButtons";
 import TemplateRenderer from "@/components/templates/TemplateRenderer";
+import { publicByline } from "@/lib/authors";
 import { getArticleBySlug } from "@/lib/data";
-import { NEWSZ9_WORDMARK } from "@/lib/branding";
+import { articleLastModified, isIndexableArticle } from "@/lib/editorial";
 import { getImageSrc, stripHtml } from "@/lib/utils";
 import { maybeCreateClient } from "@/lib/supabase";
-import { SITE_URL } from "@/lib/site-config";
-
-const siteUrl = SITE_URL;
+import { SITE_URL, articleUrl, publisher } from "@/lib/site-config";
+import { publisherSchema } from "@/lib/structured-data";
 
 export async function generateMetadata({
   params,
@@ -32,7 +33,9 @@ export async function generateMetadata({
     : stripHtml(article.content).slice(0, 160);
 
   const coverImage = getImageSrc(article.cover_image);
-  const articleUrl = `${siteUrl}/article/${article.slug}`;
+  const url = articleUrl(article.slug);
+  const byline = publicByline(article.authors);
+  const authorUrl = new URL(byline.href, SITE_URL).href;
 
   return {
     title: `${article.title} | NEWSZ9`,
@@ -43,16 +46,17 @@ export async function generateMetadata({
       "Latest News",
       article.language === "te" ? "Telugu News" : undefined,
     ].filter(Boolean) as string[],
-    authors: article.authors ? [{ name: article.authors.name }] : undefined,
+    authors: [{ name: byline.name, url: authorUrl }],
+    publisher: publisher.brand,
     openGraph: {
       title: article.title,
       description,
-      url: articleUrl,
+      url,
       siteName: "NEWSZ9",
       type: "article",
       publishedTime: article.published_at ?? undefined,
-      modifiedTime: article.updated_at ?? undefined,
-      authors: article.authors ? [article.authors.name] : undefined,
+      modifiedTime: articleLastModified(article),
+      authors: [authorUrl],
       section: article.categories?.name ?? "News",
       locale: "te_IN",
       ...(coverImage
@@ -60,9 +64,7 @@ export async function generateMetadata({
             images: [
               {
                 url: coverImage,
-                width: 1200,
-                height: 630,
-                alt: article.title,
+                alt: article.cover_alt?.trim() || article.title,
               },
             ],
           }
@@ -75,9 +77,9 @@ export async function generateMetadata({
       ...(coverImage ? { images: [coverImage] } : {}),
     },
     alternates: {
-      canonical: articleUrl,
+      canonical: url,
     },
-    robots: /health|ఆరోగ్య|వైద్య/i.test(`${article.categories?.slug} ${article.categories?.name}`) && (!article.editorial_reviewed || !article.reviewers?.credentials || !article.sources?.length) ? { index: false, follow: true } : undefined,
+    robots: isIndexableArticle(article) ? undefined : { index: false, follow: true },
   };
 }
 
@@ -98,68 +100,53 @@ export default async function ArticlePage({
     });
   }
 
-  const articleUrl = `${siteUrl}/article/${article.slug}`;
+  const url = articleUrl(article.slug);
 
   // Breadcrumb trail
   const breadcrumbItems = [
     ...(article.categories
-      ? [{ label: categoryDisplayName(article.categories), href: `/${article.categories.slug}` }]
+      ? [{ label: categoryDisplayName(article.categories), href: `/${encodeURIComponent(article.categories.slug)}` }]
       : []),
-    { label: article.title },
+    { label: article.title, href: `/article/${encodeURIComponent(article.slug)}` },
   ];
 
   // JSON-LD NewsArticle structured data
-  const coverImage = getImageSrc(article.cover_image);
+  const byline = publicByline(article.authors);
+  const images = [article.cover_image, ...(article.enable_gallery ? article.gallery_images ?? [] : [])]
+    .map(getImageSrc)
+    .flatMap((image) => image ? [new URL(image, SITE_URL).href] : []);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
     headline: article.title,
-    description: article.summary ?? stripHtml(article.content).slice(0, 200),
-    url: articleUrl,
-    mainEntityOfPage: articleUrl,
+    description: stripHtml(article.summary || article.content).slice(0, 200),
+    url,
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
     datePublished: article.published_at ?? article.created_at,
-    dateModified: article.updated_at ?? article.published_at ?? article.created_at,
-    author: article.authors && article.authors.role !== "bot" && /[\u0C00-\u0C7F]/.test(article.authors.name)
-      ? { "@type": "Person", name: article.authors.name, url: `${siteUrl}/author/${article.authors.id}` }
-      : { "@type": "Organization", name: "NEWSZ9 Editorial Team", url: `${siteUrl}/about-us` },
-    publisher: {
-      "@type": "Organization",
-      name: "NEWSZ9",
-      url: siteUrl,
-      logo: {
-        "@type": "ImageObject",
-        url: new URL(NEWSZ9_WORDMARK.src, siteUrl).toString(),
-        width: NEWSZ9_WORDMARK.width,
-        height: NEWSZ9_WORDMARK.height,
-      },
+    dateModified: articleLastModified(article),
+    author: {
+      "@type": byline.type,
+      name: byline.name,
+      url: new URL(byline.href, SITE_URL).href,
     },
-    ...(coverImage
-      ? {
-          image: {
-            "@type": "ImageObject",
-            url: new URL(coverImage, siteUrl).toString(),
-          },
-        }
-      : {}),
+    publisher: publisherSchema,
+    ...(images.length ? { image: [...new Set(images)] } : {}),
     ...(article.categories
       ? { articleSection: article.categories.name }
       : {}),
-    inLanguage: "te",
+    inLanguage: article.language,
   };
 
   return (
     <>
-      <script
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-        type="application/ld+json"
-      />
+      <JsonLd data={jsonLd} />
       <div className="mx-auto max-w-6xl px-4 pt-4">
         <Breadcrumbs items={breadcrumbItems} />
       </div>
       <TemplateRenderer article={article} />
       <div className="mx-auto max-w-6xl px-4 pb-6">
         <ShareButtons
-          url={articleUrl}
+          url={url}
           title={article.title}
           summary={article.summary}
         />

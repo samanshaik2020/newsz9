@@ -1,5 +1,5 @@
 import type { Article, ArticleFormInput, ArticleListItem, Category, EditorialFields } from "../types/index.ts";
-import { getImageSrc, normalizeArticleContent, slugify, stripHtml } from "./utils.ts";
+import { getImageSrc, normalizeArticleContent, processArticleHtml, slugify, stripHtml } from "./utils.ts";
 import { generateArticleSlug } from "./article-slug.ts";
 
 export function normalizedText(value: string) {
@@ -18,6 +18,22 @@ export function isPublicArticle(article: Pick<Article, "language" | "status" | "
   const published = Date.parse(article.published_at ?? "");
   return article.language === "te" && article.status === "published" &&
     Number.isFinite(published) && published <= now && isTeluguCopy(article.title);
+}
+
+export function isPublicArticlePage(article: Pick<Article, "language" | "status" | "published_at" | "title" | "summary" | "content" | "content_kind">) {
+  return isPublicArticle(article) && isTeluguCopy(processArticleHtml(article.content)) &&
+    (!article.summary || isTeluguCopy(article.summary));
+}
+
+export function isIndexableArticle(article: Pick<Article, "categories" | "editorial_reviewed" | "sources"> & { reviewers?: Pick<NonNullable<Article["reviewers"]>, "credentials"> | null }) {
+  const health = /health|ఆరోగ్య|వైద్య/i.test(`${article.categories?.slug} ${article.categories?.name}`);
+  return !health || Boolean(article.editorial_reviewed && article.reviewers?.credentials && article.sources?.length);
+}
+
+export function articleLastModified(article: Pick<Article, "published_at" | "created_at" | "updated_at">) {
+  const published = article.published_at ?? article.created_at;
+  const updated = Date.parse(article.updated_at ?? "");
+  return updated >= Date.parse(published) && updated <= Date.now() ? article.updated_at! : published;
 }
 
 export function uniqueArticles<T extends ArticleListItem>(articles: T[]): T[] {

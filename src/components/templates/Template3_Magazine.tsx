@@ -11,7 +11,6 @@ export default function Template3({ article }: { article: Article }) {
   const coverImage = getImageSrc(article.cover_image);
   const imageSrc = coverImage ?? NEWSZ9_WORDMARK.src;
   const categoryName = categoryDisplayName(article.categories);
-  const authorName = article.authors?.name ?? "Editorial Team";
 
   return (
     <article>
@@ -36,7 +35,7 @@ export default function Template3({ article }: { article: Article }) {
 
         {/* Author & date */}
         <div className="mt-6 flex items-center justify-center gap-3 border-b border-zinc-200 pb-6 text-sm text-zinc-500">
-          <VerifiedAuthor authorId={article.authors?.role !== "bot" ? article.author_id : null} name={authorName} />
+          <VerifiedAuthor author={article.authors} />
           <span className="h-1 w-1 rounded-full bg-zinc-400" />
           <time dateTime={article.published_at ?? undefined}>{formatDate(article.published_at)}</time>
         </div>
@@ -53,7 +52,8 @@ export default function Template3({ article }: { article: Article }) {
                 : "aspect-[16/9] w-full object-contain p-10 md:aspect-[21/9]"
             }
             height={450}
-            priority
+            optimizeRemote
+            preload
             sizes="(min-width: 1152px) 1152px, 100vw"
             src={imageSrc}
             width={1152}

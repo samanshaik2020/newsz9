@@ -46,7 +46,7 @@ export function LoginForm() {
         {/* Brand */}
         <div className="mb-8 text-center">
           <div className="mx-auto mb-4 w-16 overflow-hidden rounded-xl shadow-lg shadow-red-900/40">
-            <BrandLogo variant="mark" priority />
+            <BrandLogo variant="mark" eager />
           </div>
           <h1 className="text-2xl font-bold text-white">NEWSZ9 Admin Login</h1>
         </div>

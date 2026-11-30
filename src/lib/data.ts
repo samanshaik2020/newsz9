@@ -3,9 +3,8 @@ import { cache } from "react";
 import { maybeCreateClient, maybeCreateServiceClient } from "@/lib/supabase";
 import { getCached } from "@/lib/cache";
 import { buildAdminArticleStats } from "@/lib/article-stats";
-import { isPublicArticle, isTeluguCopy, uniqueArticles } from "@/lib/editorial";
+import { isIndexableArticle, isPublicArticle, isPublicArticlePage, isTeluguCopy, uniqueArticles } from "@/lib/editorial";
 import { publicAuthor } from "@/lib/authors";
-import { processArticleHtml } from "@/lib/utils";
 import type { Article, ArticleListItem, AdminArticleStats, Author, BreakingNewsItem, Category, Language } from "@/types";
 
 const articleSelect = "*,categories(*),authors!articles_author_id_fkey(id,name,bio,avatar_url,role)";
@@ -33,23 +32,42 @@ export async function getPublishedArticles(limit = 12, offset = 0, _language?: L
   // Latest lists must reflect new publications on every request, including writes
   // from another server instance or directly through the CMS. noStore() alone
   // does not bypass the separate Redis and process-memory caches.
-  const { data, error } = await s.from("articles").select(listSelect).eq("status", "published").eq("language", "te")
+  const query = (fields: string) => s.from("articles").select(fields).eq("status", "published").eq("language", "te")
     .lte("published_at", new Date().toISOString()).order("published_at", { ascending: false }).order("id").range(offset, offset + limit - 1);
+  let { data, error } = await query(`${listSelect},cover_alt`);
+  if (error?.code === "42703") ({ data, error } = await query(listSelect));
   if (error) throw new Error("The published articles list is unavailable.");
   return publicRows((data ?? []) as unknown as ArticleListItem[]);
 }
-export async function getAllPublicArticles(): Promise<ArticleListItem[]> {
-  noStore(); const s = maybeCreateClient(); if (!s) return [];
-  const all: ArticleListItem[] = [];
-  for (let offset = 0; ; offset += 1000) {
-    const result = await s.from("articles").select(`${listSelect},sources,reviewer_id,editorial_reviewed`).eq("status", "published").eq("language", "te")
-      .lte("published_at", new Date().toISOString()).order("id").range(offset, offset + 999);
-    let data: unknown = result.data; let error = result.error;
-    if (error?.code === "42703") { const legacy = await s.from("articles").select(listSelect).eq("status", "published").eq("language", "te").lte("published_at", new Date().toISOString()).order("id").range(offset, offset + 999); data = legacy.data; error = legacy.error; }
-    if (error) throw new Error("The published articles list is unavailable.");
-    const batch = (data ?? []) as ArticleListItem[]; all.push(...batch); if (batch.length < 1000) break;
+type SitemapArticle = ArticleListItem & Pick<Article, "content" | "content_kind"> & {
+  reviewers?: Pick<Author, "credentials"> | null;
+};
+
+export async function getPublicSitemapArticles(publishedSince?: Date): Promise<SitemapArticle[]> {
+  noStore();
+  const s = maybeCreateClient();
+  if (!s) return [];
+
+  const fields = `${listFields},content,categories(*),authors!articles_author_id_fkey(id,name,role)`;
+  const now = new Date().toISOString();
+  const pageSize = 100;
+  const articles: SitemapArticle[] = [];
+  for (let offset = 0; ; offset += pageSize) {
+    const query = (select: string) => {
+      const rows = s.from("articles").select(select).eq("status", "published").eq("language", "te").lte("published_at", now);
+      const dateRange = publishedSince ? rows.gte("published_at", publishedSince.toISOString()) : rows;
+      return dateRange.order("published_at", { ascending: false }).order("id").range(offset, offset + pageSize - 1);
+    };
+    let { data, error } = await query(`${fields},sources,editorial_reviewed,content_kind,reviewers:authors!articles_reviewer_id_fkey(credentials)`);
+    if (error?.code === "42703" || error?.code === "PGRST200") ({ data, error } = await query(fields));
+    if (error) throw new Error("The sitemap articles are unavailable.");
+
+    const batch = (data ?? []) as unknown as SitemapArticle[];
+    articles.push(...batch.filter((article) => isPublicArticlePage(article) && isIndexableArticle(article) && (!publishedSince || article.content_kind !== "sponsored")));
+    if (batch.length < pageSize) break;
   }
-  return publicRows(all);
+  const unique = uniqueArticles(articles);
+  return publishedSince ? unique.slice(0, 1000) : unique;
 }
 export const getArticleBySlug = cache(async function getArticleBySlug(slug: string): Promise<Article | null> {
   noStore(); const s = maybeCreateClient(); if (!s) return null;
@@ -61,7 +79,7 @@ export const getArticleBySlug = cache(async function getArticleBySlug(slug: stri
     }
     return data as unknown as Article | null;
   }, 120);
-  return article && isPublicArticle(article) && isTeluguCopy(processArticleHtml(article.content)) && (!article.summary || isTeluguCopy(article.summary)) ? { ...article, authors: publicAuthor(article.authors), reviewers: publicAuthor(article.reviewers) } : null;
+  return article && isPublicArticlePage(article) ? { ...article, authors: publicAuthor(article.authors), reviewers: publicAuthor(article.reviewers) } : null;
 });
 export async function getArticlesByCategory(slug: string, _language?: Language): Promise<ArticleListItem[]> {
   void _language;
@@ -94,7 +112,7 @@ export const getPublicAuthor = cache(async function getPublicAuthor(id: string):
   let { data, error } = await s.from("authors").select("id,name,bio,avatar_url,role,credentials,expertise").eq("id", id).neq("role", "bot").maybeSingle();
   if (error?.code === "42703") ({ data, error } = await s.from("authors").select("id,name,bio,avatar_url,role").eq("id", id).neq("role", "bot").maybeSingle());
   const author = publicAuthor(data as Author | null);
-  return author && isTeluguCopy(author.name) ? author : null;
+  return author?.name.trim() ? author : null;
 });
 export async function getAuthorArticles(id: string): Promise<ArticleListItem[]> {
   const s = maybeCreateClient(); if (!s) return [];

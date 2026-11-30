@@ -1,4 +1,12 @@
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://newsz9.com").replace(/\/$/, "");
+export const NEWSZ9_URL = "https://www.newsz9.com";
+const configuredUrl = new URL(process.env.NEXT_PUBLIC_SITE_URL || NEWSZ9_URL);
+export const SITE_URL = ["newsz9.com", "www.newsz9.com"].includes(configuredUrl.hostname)
+  ? NEWSZ9_URL
+  : configuredUrl.origin;
+
+export function articleUrl(slug: string) {
+  return `${SITE_URL}/article/${encodeURIComponent(slug)}`;
+}
 export const publisher = {
   name: "Azad", brand: "NEWSZ9", location: "Nellore, Andhra Pradesh, India",
   email: "goldyajit@gmail.com", phone: "9032442428", authorName: "Goldy Ajit",

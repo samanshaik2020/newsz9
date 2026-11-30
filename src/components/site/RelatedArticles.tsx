@@ -59,7 +59,7 @@ function SuggestionCard({ article }: { article: ArticleListItem }) {
         <div className="mt-auto grid gap-1.5 pt-3 text-[11px] text-zinc-400">
           <VerifiedAuthor
             className="max-w-full text-[11px]"
-            authorId={article.authors?.role !== "bot" ? article.author_id : null} name={article.authors?.name ?? "Editorial Team"}
+            author={article.authors}
           />
           <time
             className="font-semibold uppercase"

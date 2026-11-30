@@ -4,7 +4,7 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { trustLinks } from "@/lib/site-config";
 import type { Category } from "@/types";
 export function Footer({ categories = [] }: { categories?: Category[] }) {
-  return <footer className="mt-8 bg-[var(--color-news-dark)] text-white">
+  return <footer lang="en" className="mt-8 bg-[var(--color-news-dark)] text-white">
     <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 md:grid-cols-3">
       <div><Link href="/" aria-label="NEWSZ9 Home" className="block w-52 rounded bg-white p-2"><BrandLogo /></Link>
         <p className="mt-4 text-lg leading-8 text-white/80">Evidence-based news, local context, and useful explanations for Telugu readers.</p>

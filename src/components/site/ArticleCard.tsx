@@ -35,7 +35,7 @@ export function ArticleCard({
       >
         {imageSrc ? (
           <Image
-            alt={article.title}
+            alt={article.cover_alt?.trim() || article.title}
             className="object-cover transition duration-300 group-hover:scale-[1.04]"
             fill
             priority={priority}
@@ -68,7 +68,7 @@ export function ArticleCard({
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3 text-xs text-zinc-500">
           <VerifiedAuthor
             className="max-w-[70%] text-xs"
-            authorId={article.authors?.role !== "bot" ? article.author_id : null} name={article.authors?.name ?? "Editorial Team"}
+            author={article.authors}
           />
           <time
             className="font-semibold uppercase"

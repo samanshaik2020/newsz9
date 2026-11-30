@@ -1,3 +1,11 @@
+# Search visibility — 30 November 2026
+
+The canonical production URL is `https://www.newsz9.com`. Set `NEXT_PUBLIC_SITE_URL` to that origin if it is configured in Vercel. In the Vercel project's Domains settings, set the redirect from `newsz9.com` to `www.newsz9.com` to HTTP 308 Permanent Redirect. The hosting redirect runs before the application's own redirect, so updating the application alone will leave a hosting-level 307 in place.
+
+Submit `https://www.newsz9.com/sitemap.xml` and `https://www.newsz9.com/news-sitemap.xml` in the verified Google Search Console property after production deployment. The news sitemap contains indexable Telugu stories published within the past 48 hours and can be empty between publication runs. Both sitemaps are listed in `robots.txt`.
+
+Set `NEWSZ9_SOCIAL_PROFILES` to a comma-separated list of verified official HTTPS profile URLs once they are available. These URLs populate the publisher's `sameAs` structured data.
+
 # Short Telugu article slugs — 31 October 2026
 
 New articles now generate readable Latin transliterations from Telugu headlines, capped at 60 characters and five title words. Long titles include a short deterministic suffix derived from the full headline so titles with identical opening words can have different slugs. For example, `స్థానిక వార్త` becomes `sthaanika-vaarta`. Copied links no longer expand into long percent-encoded Telugu strings. The editor and server use the same generator; custom slugs remain editable before publication.

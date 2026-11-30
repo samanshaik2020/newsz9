@@ -3,7 +3,7 @@ import { FileQuestion } from "lucide-react";
 
 export default function NotFound() {
   return (
-    <div className="flex min-h-[60vh] flex-col items-center justify-center px-4 text-center">
+    <div lang="en" className="flex min-h-[60vh] flex-col items-center justify-center px-4 text-center">
       <div className="mb-6 grid h-20 w-20 place-items-center rounded-full bg-zinc-100">
         <FileQuestion className="h-10 w-10 text-zinc-500" />
       </div>

@@ -46,7 +46,7 @@ export function HeroSection({ article }: { article: ArticleListItem }) {
             </p>
           ) : null}
           <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-zinc-500">
-            <VerifiedAuthor authorId={article.authors?.role !== "bot" ? article.author_id : null} name={article.authors?.name ?? "Editorial Team"} />
+            <VerifiedAuthor author={article.authors} />
             <span aria-hidden="true">|</span>
             <time dateTime={article.published_at ?? article.created_at}>
               {formatDate(article.published_at ?? article.created_at)}

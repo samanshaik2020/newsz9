@@ -26,7 +26,7 @@ function CompactHeroItem({ article }: { article: ArticleListItem }) {
       >
         {imageSrc ? (
           <Image
-            alt={article.title}
+            alt={article.cover_alt?.trim() || article.title}
             className="object-cover transition duration-300 group-hover:scale-[1.04]"
             fill
             sizes="112px"
@@ -49,7 +49,7 @@ function CompactHeroItem({ article }: { article: ArticleListItem }) {
         </h3>
         <VerifiedAuthor
           className="mt-2 max-w-full text-[11px]"
-          authorId={article.authors?.role !== "bot" ? article.author_id : null} name={article.authors?.name ?? "Editorial Team"}
+          author={article.authors}
         />
       </div>
     </article>
@@ -81,12 +81,14 @@ export function HeroSplit({
         >
           {imageSrc ? (
             <Image
-              alt={featured.title}
-              className="object-cover transition duration-300 group-hover:scale-[1.03]"
-              fill
-              priority
-              sizes="(min-width: 1024px) 760px, 100vw"
+              alt={featured.cover_alt?.trim() || featured.title}
+              className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+              height={500}
+              optimizeRemote
+              preload
+              sizes="(min-width: 1280px) 560px, (min-width: 1024px) 45vw, calc(100vw - 2rem)"
               src={imageSrc}
+              width={800}
             />
           ) : (
             <span className="grid h-full place-items-center text-sm font-black uppercase text-zinc-500">
@@ -108,7 +110,7 @@ export function HeroSplit({
           </p>
         ) : null}
         <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-zinc-500">
-          <VerifiedAuthor authorId={featured.authors?.role !== "bot" ? featured.author_id : null} name={featured.authors?.name ?? "Editorial Team"} />
+          <VerifiedAuthor author={featured.authors} />
           <span aria-hidden="true">|</span>
           <time dateTime={featured.published_at ?? featured.created_at}>
             {formatDate(featured.published_at ?? featured.created_at)}

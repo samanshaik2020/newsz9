@@ -1,5 +1,7 @@
 import { ChevronRight, Home } from "lucide-react";
 import Link from "next/link";
+import { SITE_URL } from "@/lib/site-config";
+import { JsonLd } from "./JsonLd";
 
 export interface BreadcrumbItem {
   label: string;
@@ -15,7 +17,7 @@ export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
         "@type": "ListItem",
         position: 1,
         name: "Home",
-        item: process.env.NEXT_PUBLIC_SITE_URL ?? "https://newsz9.com",
+        item: `${SITE_URL}/`,
       },
       ...items.map((item, index) => ({
         "@type": "ListItem",
@@ -23,7 +25,7 @@ export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
         name: item.label,
         ...(item.href
           ? {
-              item: `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://newsz9.com"}${item.href}`,
+              item: new URL(item.href, SITE_URL).href,
             }
           : {}),
       })),
@@ -32,10 +34,7 @@ export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
 
   return (
     <>
-      <script
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-        type="application/ld+json"
-      />
+      <JsonLd data={jsonLd} />
       <nav
         aria-label="Breadcrumbs"
         className="flex items-center gap-1.5 overflow-x-auto text-sm text-zinc-500"
@@ -61,7 +60,7 @@ export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
                 {item.label}
               </Link>
             ) : (
-              <span className="truncate font-semibold text-zinc-700">
+              <span aria-current="page" className="truncate font-semibold text-zinc-700">
                 {item.label}
               </span>
             )}

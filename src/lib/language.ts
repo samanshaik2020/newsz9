@@ -1,6 +1,14 @@
 import type { Category, Language } from "@/types";
+import { trustLinks } from "./site-config.ts";
 
 export const DEFAULT_LANGUAGE: Language = "te";
+
+const englishPages = new Set(trustLinks.map(({ href }) => href));
+
+export function getPageLanguage(pathname: string): Language {
+  const path = pathname.replace(/\/$/, "");
+  return englishPages.has(path) || path === "/admin" || path.startsWith("/admin/") ? "en" : DEFAULT_LANGUAGE;
+}
 
 // Interface labels are English even when the category contains Telugu articles.
 export function categoryDisplayName(category?: Pick<Category, "name" | "slug"> | null, fallback = "News") {
