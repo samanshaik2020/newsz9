@@ -1,7 +1,7 @@
 import { categoryDisplayName } from "@/lib/language";
 import Link from "next/link";
 import type { ArticleListItem, Category } from "@/types";
-import { ArticleCard } from "./ArticleCard";
+import { ArticleGrid } from "./ArticleGrid";
 
 export function CategorySection({
   category,
@@ -29,11 +29,7 @@ export function CategorySection({
           View More &gt;
         </Link>
       </div>
-      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-        {categoryArticles.map((article) => (
-          <ArticleCard article={article} key={article.id} showExcerpt={false} />
-        ))}
-      </div>
+      <ArticleGrid articles={categoryArticles} heading="h3" showExcerpt={false} />
     </section>
   );
 }

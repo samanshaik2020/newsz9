@@ -37,7 +37,7 @@ export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
       <JsonLd data={jsonLd} />
       <nav
         aria-label="Breadcrumbs"
-        className="flex items-center gap-1.5 overflow-x-auto text-sm text-zinc-500"
+        className="flex min-w-0 items-center gap-1.5 text-sm leading-relaxed text-zinc-500"
       >
         <Link
           aria-label="Home"
@@ -47,14 +47,14 @@ export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
           <Home className="h-4 w-4" aria-hidden="true" />
         </Link>
         {items.map((item, index) => (
-          <span className="flex items-center gap-1.5" key={item.label}>
+          <span className={`flex min-w-0 items-center gap-1.5 ${index === items.length - 1 ? "flex-1" : "max-w-[45%] shrink-0"}`} key={item.label}>
             <ChevronRight
               className="h-3.5 w-3.5 shrink-0 text-zinc-300"
               aria-hidden="true"
             />
             {item.href && index < items.length - 1 ? (
               <Link
-                className="shrink-0 font-medium hover:text-red-600"
+                className="truncate font-medium hover:text-red-600"
                 href={item.href}
               >
                 {item.label}

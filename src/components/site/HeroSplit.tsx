@@ -15,7 +15,7 @@ function CompactHeroItem({ article }: { article: ArticleListItem }) {
   return (
     <article
       className={cn(
-        "group grid grid-cols-[112px_minmax(0,1fr)] gap-3 border-b border-zinc-200 py-3 last:border-b-0",
+        "group grid grid-cols-[minmax(0,33%)_minmax(0,1fr)] items-start gap-3 border-b border-zinc-200 py-3 last:border-b-0",
         isTelugu && "telugu-copy",
       )}
       lang={isTelugu ? "te" : undefined}
@@ -31,7 +31,7 @@ function CompactHeroItem({ article }: { article: ArticleListItem }) {
             fetchPriority="low"
             fill
             optimizeRemote
-            sizes="112px"
+            sizes="(min-width: 1024px) 120px, (min-width: 768px) 108px, 32vw"
             src={imageSrc}
           />
         ) : (
@@ -72,7 +72,7 @@ export function HeroSplit({
     containsTeluguText(featured.summary);
 
   return (
-    <section className="grid gap-6 lg:grid-cols-[minmax(0,1.85fr)_minmax(280px,1fr)]">
+    <section className={`grid min-w-0 gap-6 ${sideArticles.length ? "md:grid-cols-[minmax(0,1.75fr)_minmax(230px,1fr)]" : ""}`}>
       <article
         className={cn("group border-b border-zinc-200 pb-5", isTelugu && "telugu-copy")}
         lang={isTelugu ? "te" : undefined}
@@ -89,7 +89,7 @@ export function HeroSplit({
               height={500}
               loading="eager"
               optimizeRemote
-              sizes="(min-width: 1280px) 560px, (min-width: 1024px) 45vw, calc(100vw - 2rem)"
+              sizes={sideArticles.length ? "(min-width: 1536px) 730px, (min-width: 1024px) 50vw, (min-width: 768px) 62vw, calc(100vw - 2rem)" : "(min-width: 1536px) 1472px, calc(100vw - 2rem)"}
               src={imageSrc}
               width={800}
             />
@@ -112,16 +112,15 @@ export function HeroSplit({
             {featured.summary}
           </p>
         ) : null}
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-zinc-500">
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-zinc-500">
           <VerifiedAuthor author={featured.authors} />
-          <span aria-hidden="true">|</span>
           <time dateTime={featured.published_at ?? featured.created_at}>
             {formatDate(featured.published_at ?? featured.created_at)}
           </time>
         </div>
       </article>
 
-      <div className="border-t-[3px] border-[var(--color-news-red)] bg-white">
+      {sideArticles.length > 0 && <div className="border-t-3 border-t-[var(--color-news-red)]! bg-white">
         <div className="flex items-center justify-between border-b border-zinc-200 py-2">
           <h2 className="section-heading__title border-l-0 pl-0 text-lg">
             Top News
@@ -135,7 +134,7 @@ export function HeroSplit({
             <CompactHeroItem article={article} key={article.id} />
           ))}
         </div>
-      </div>
+      </div>}
     </section>
   );
 }

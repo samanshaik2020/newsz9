@@ -1,13 +1,11 @@
 import { categoryDisplayName } from "@/lib/language";
 import Image from "@/components/NewsImage";
-import { ArticleAuthorFooter } from "@/components/site/ArticleAuthorFooter";
 import { VerifiedAuthor } from "@/components/site/VerifiedAuthor";
-import { ArticleGallery } from "@/components/templates/ArticleGallery";
-import { formatDate, getImageSrc, processArticleHtml } from "@/lib/utils";
+import { ArticleContent, type ArticleTemplateProps } from "./ArticleContent";
+import { formatDate, getImageSrc } from "@/lib/utils";
 import { NEWSZ9_WORDMARK } from "@/lib/branding";
-import type { Article } from "@/types";
 
-export default function Template4({ article }: { article: Article }) {
+export default function Template4({ article, ...content }: ArticleTemplateProps) {
   const coverImage = getImageSrc(article.cover_image);
   const imageSrc = coverImage ?? NEWSZ9_WORDMARK.src;
   const categoryName = categoryDisplayName(article.categories, "Latest News");
@@ -45,7 +43,7 @@ export default function Template4({ article }: { article: Article }) {
               {article.summary}
             </p>
           ) : null}
-          <div className="mt-5 flex items-center gap-3 text-sm">
+          <div className="mt-5 flex flex-wrap items-center gap-3 text-sm">
             <VerifiedAuthor inverse author={article.authors} />
             <span className="h-1 w-1 rounded-full bg-zinc-500" />
             <time className="text-zinc-400" dateTime={article.published_at ?? article.created_at}>
@@ -55,20 +53,7 @@ export default function Template4({ article }: { article: Article }) {
         </div>
       </div>
 
-      {/* ── Content section ── */}
-      <div className="mx-auto max-w-3xl px-4 py-10">
-        {/* Gallery */}
-        <ArticleGallery article={article} className="mb-8" />
-
-        {/* Article body */}
-        <div
-          className="article-body"
-          dangerouslySetInnerHTML={{
-            __html: processArticleHtml(article.content, article.content_kind === "sponsored"),
-          }}
-        />
-        <ArticleAuthorFooter article={article} />
-      </div>
+      <ArticleContent article={article} {...content} className="py-10" />
     </article>
   );
 }

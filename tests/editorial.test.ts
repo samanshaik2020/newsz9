@@ -21,7 +21,8 @@ test("homepage allocates every story once, including duplicate IDs, URLs and hea
   assert.equal(new Set(all.map((a) => a.slug)).size, all.length);
   assert.equal(new Set(all.map((a) => normalizedText(a.title))).size, all.length);
   assert.equal(layout.top.length, 4);
-  assert.equal(layout.sections[0].articles.length, 3);
+  assert.equal(layout.latest.length, 8);
+  assert.equal(layout.sections[0].articles.length, 4);
   assert.equal(composeHomepage([], []).lead, undefined);
 });
 test("public content excludes drafts, English, null, invalid and future dates", () => {

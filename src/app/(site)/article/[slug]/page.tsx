@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { after } from "next/server";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
-import { ArticleRecommendations } from "@/components/site/ArticleRecommendations";
+import { ArticleRecommendations, ArticleSidebar } from "@/components/site/ArticleRecommendations";
 import { JsonLd } from "@/components/site/JsonLd";
 import { ShareButtons } from "@/components/site/ShareButtons";
 import TemplateRenderer from "@/components/templates/TemplateRenderer";
@@ -140,22 +140,18 @@ export default async function ArticlePage({
   return (
     <>
       <JsonLd data={jsonLd} />
-      <div className="mx-auto max-w-6xl px-4 pt-4">
+      <div className="site-frame pt-4">
         <Breadcrumbs items={breadcrumbItems} />
       </div>
-      <TemplateRenderer article={article} />
-      <div className="mx-auto max-w-6xl px-4 pb-6">
-        <ShareButtons
-          url={url}
-          title={article.title}
-          summary={article.summary}
-        />
-      </div>
-      <Suspense fallback={
-        <div className="border-t border-zinc-200 bg-zinc-50 px-4 py-10 text-center text-sm text-zinc-500" role="status">
-          Loading more articles…
-        </div>
-      }>
+      <TemplateRenderer
+        article={article}
+        sidebars={{
+          left: <Suspense fallback={null}><ArticleSidebar article={article} latest /></Suspense>,
+          right: <Suspense fallback={null}><ArticleSidebar article={article} /></Suspense>,
+        }}
+        afterContent={<div className="mt-6"><ShareButtons url={url} title={article.title} summary={article.summary} /></div>}
+      />
+      <Suspense fallback={null}>
         <ArticleRecommendations article={article} />
       </Suspense>
     </>

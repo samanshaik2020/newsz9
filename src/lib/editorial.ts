@@ -49,9 +49,9 @@ export function composeHomepage(articles: ArticleListItem[], categories: Categor
   const pool = uniqueArticles(articles);
   const lead = pool.shift();
   const top = pool.splice(0, 4);
-  const latest = pool.splice(0, 6);
+  const latest = pool.splice(0, 8);
   const sections = categories.filter((c) => c.language === "te").map((category) => {
-    const items = pool.filter((a) => a.categories?.slug === category.slug).slice(0, 3);
+    const items = pool.filter((a) => a.categories?.slug === category.slug).slice(0, 4);
     const ids = new Set(items.map((a) => a.id));
     for (let i = pool.length - 1; i >= 0; i--) if (ids.has(pool[i].id)) pool.splice(i, 1);
     return { category, articles: items };

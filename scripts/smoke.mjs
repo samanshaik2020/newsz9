@@ -24,15 +24,15 @@ for (const path of ["/", ...trust.map((p) => "/" + p), "/latest", "/search?q=" +
   for (const link of trust) assert.ok(html.includes(`href="/${link}"`), `${path}: missing footer ${link}`);
   assert.ok(!html.includes("pagead2.googlesyndication.com/pagead/js"), path);
   if (path === "/") {
-    const main = html.match(/<main\b[\s\S]*?<\/main>/)?.[0] ?? "";
-    const cards = [...main.matchAll(/<article\b[\s\S]*?<\/article>/g)].map((m) => m[0].match(/href="\/article\/([^\"]+)"/)?.[1]).filter(Boolean);
+    // The homepage can stream its cards after the shared shell closes <main>.
+    const cards = [...html.matchAll(/<article\b[\s\S]*?<\/article>/g)].map((m) => m[0].match(/href="\/article\/([^\"]+)"/)?.[1]).filter(Boolean);
     assert.ok(cards.length > 0, "homepage should contain real articles");
     assert.equal(new Set(cards).size, cards.length, "homepage must not repeat article cards");
     [leadSlug] = cards;
-    assert.equal([...main.matchAll(/<h1[\s>]/g)].length, 1);
+    assert.equal([...html.matchAll(/<h1[\s>]/g)].length, 1);
     const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
     assert.equal(new URL(canonical).href, `${canonicalOrigin}/`);
-    const graph = jsonLd(html).find((item) => item["@graph"])["@graph"];
+    const graph = jsonLd(html).flatMap((item) => item["@graph"] ?? [item]);
     const publisher = graph.find((item) => item["@type"] === "Organization");
     assert.equal(publisher.logo.url, `${canonicalOrigin}/branding/newsz9-publisher.png`);
     assert.equal(graph.find((item) => item["@type"] === "WebSite").publisher["@id"], publisher["@id"]);

@@ -7,10 +7,12 @@ import { VerifiedAuthor } from "./VerifiedAuthor";
 
 export function ArticleCard({
   article,
+  heading: Heading = "h2",
   priority = false,
   showExcerpt = true,
 }: {
   article: ArticleListItem;
+  heading?: "h2" | "h3";
   priority?: boolean;
   showExcerpt?: boolean;
 }) {
@@ -24,15 +26,12 @@ export function ArticleCard({
   return (
     <article
       className={cn(
-        "group flex h-full flex-col border-b border-zinc-200 pb-5",
+        "group relative flex h-full min-w-0 flex-col border-b border-zinc-200 pb-4",
         isTelugu && "telugu-copy",
       )}
       lang={isTelugu ? "te" : undefined}
     >
-      <Link
-        className="relative block aspect-[16/10] overflow-hidden rounded-sm bg-zinc-100"
-        href={articleHref}
-      >
+      <div className="relative aspect-[16/10] overflow-hidden rounded bg-zinc-100">
         {imageSrc ? (
           <Image
             alt={article.cover_alt?.trim() || article.title}
@@ -40,7 +39,7 @@ export function ArticleCard({
             fill
             optimizeRemote
             priority={priority}
-            sizes="(min-width: 1280px) 420px, (min-width: 768px) 50vw, calc(100vw - 2rem)"
+            sizes="(min-width: 1536px) 357px, (min-width: 1024px) 24vw, (min-width: 640px) 48vw, calc(100vw - 2rem)"
             src={imageSrc}
           />
         ) : (
@@ -48,19 +47,19 @@ export function ArticleCard({
             NEWSZ9
           </span>
         )}
-      </Link>
+      </div>
       <div className="mt-3 flex flex-1 flex-col">
         <Link
-          className="category-label text-[11px] font-black uppercase text-[var(--color-news-red)] hover:text-red-800"
+          className="category-label relative z-10 self-start text-[11px] font-black uppercase text-[var(--color-news-red)] hover:text-red-800"
           href={article.categories ? `/${article.categories.slug}` : "/latest"}
         >
           {categoryDisplayName(article.categories)}
         </Link>
-        <h2 className="mt-1 text-[17px] font-black leading-snug text-zinc-950">
-          <Link className="line-clamp-2 hover:text-[var(--color-news-red)]" href={articleHref}>
+        <Heading className="mt-1 text-[17px] font-black leading-snug text-zinc-950">
+          <Link className="line-clamp-2 [overflow-wrap:anywhere] after:absolute after:inset-0 group-hover:text-[var(--color-news-red)]" href={articleHref}>
             {article.title}
           </Link>
-        </h2>
+        </Heading>
         {showExcerpt && article.summary ? (
           <p className="mt-2 line-clamp-2 text-sm leading-6 text-zinc-600">
             {article.summary}
@@ -68,7 +67,7 @@ export function ArticleCard({
         ) : null}
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3 text-xs text-zinc-500">
           <VerifiedAuthor
-            className="max-w-[70%] text-xs"
+            className="relative z-10 max-w-[70%] text-xs"
             author={article.authors}
           />
           <time

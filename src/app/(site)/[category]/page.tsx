@@ -15,7 +15,7 @@ export default async function Page({ params }: { params: Promise<{ category: str
   const category = (await getCategories()).find((c) => c.slug === slug && c.language === "te");
   if (!category) notFound();
   const articles = await getArticlesByCategory(slug, "te");
-  return <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8">
+  return <div className="site-frame grid gap-6 py-8">
     <Breadcrumbs items={[{ label: categoryDisplayName(category), href: `/${encodeURIComponent(category.slug)}` }]} /><h1 className="border-b-2 pb-4 text-4xl font-bold">{categoryDisplayName(category)}</h1>
     {articles.length ? <ArticleGrid articles={articles} /> : <p className="py-12">No articles are currently available in this category.</p>}
   </div>;

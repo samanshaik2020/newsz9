@@ -30,7 +30,8 @@ function SuggestionCard({ article }: { article: ArticleListItem }) {
             alt={article.title}
             className="object-cover transition duration-300 group-hover:scale-105"
             fill
-            sizes="(min-width: 1280px) 280px, (min-width: 768px) 33vw, 100vw"
+            optimizeRemote
+            sizes="(min-width: 1536px) 353px, (min-width: 1024px) 24vw, (min-width: 640px) 48vw, calc(100vw - 2rem)"
             src={imageSrc}
           />
         ) : (
@@ -89,7 +90,7 @@ export function RelatedArticles({
     <div className="border-t border-zinc-200 bg-zinc-50">
       {/* ── Related News (same category) ── */}
       {hasRelated ? (
-        <section className="mx-auto max-w-6xl px-4 py-10">
+        <section className="site-frame py-10">
           <div className="mb-6 flex items-center gap-3">
             <span className="h-5 w-1 rounded-full bg-red-700" />
             <h2 className="text-xl font-black text-zinc-950">
@@ -108,7 +109,7 @@ export function RelatedArticles({
       {hasMore ? (
         <section
           className={cn(
-            "mx-auto max-w-6xl px-4 pb-10",
+            "site-frame pb-10",
             hasRelated ? "pt-0" : "py-10",
           )}
         >

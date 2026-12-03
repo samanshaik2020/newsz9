@@ -104,8 +104,18 @@ body {
 }
 .essential-page .article-body { font-size: 1rem; }
 .essential-page article h1 { line-height: 1.2; }
-html { scroll-behavior: smooth; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.site-frame {
+  width: 100%;
+  max-width: 96rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 2.1vw, 2rem);
+}
+
+.site-horizontal-scroll {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
 
 h1,
 h2,

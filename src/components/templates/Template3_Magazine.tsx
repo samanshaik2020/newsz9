@@ -1,13 +1,11 @@
 import { categoryDisplayName } from "@/lib/language";
 import Image from "@/components/NewsImage";
-import { ArticleAuthorFooter } from "@/components/site/ArticleAuthorFooter";
 import { VerifiedAuthor } from "@/components/site/VerifiedAuthor";
-import { ArticleGallery } from "@/components/templates/ArticleGallery";
-import { formatDate, getImageSrc, processArticleHtml } from "@/lib/utils";
+import { ArticleContent, type ArticleTemplateProps } from "./ArticleContent";
+import { formatDate, getImageSrc } from "@/lib/utils";
 import { NEWSZ9_WORDMARK } from "@/lib/branding";
-import type { Article } from "@/types";
 
-export default function Template3({ article }: { article: Article }) {
+export default function Template3({ article, ...content }: ArticleTemplateProps) {
   const coverImage = getImageSrc(article.cover_image);
   const imageSrc = coverImage ?? NEWSZ9_WORDMARK.src;
   const categoryName = categoryDisplayName(article.categories);
@@ -34,7 +32,7 @@ export default function Template3({ article }: { article: Article }) {
         ) : null}
 
         {/* Author & date */}
-        <div className="mt-6 flex items-center justify-center gap-3 border-b border-zinc-200 pb-6 text-sm text-zinc-500">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3 border-b border-zinc-200 pb-6 text-sm text-zinc-500">
           <VerifiedAuthor author={article.authors} />
           <span className="h-1 w-1 rounded-full bg-zinc-400" />
           <time dateTime={article.published_at ?? undefined}>{formatDate(article.published_at)}</time>
@@ -61,20 +59,7 @@ export default function Template3({ article }: { article: Article }) {
         </figure>
       </div>
 
-      {/* ── Content section with drop-cap ── */}
-      <div className="mx-auto mt-10 max-w-3xl px-4 pb-8">
-        {/* Gallery */}
-        <ArticleGallery article={article} className="mb-8" />
-
-        {/* Article body — the magazine-drop-cap class styles the first letter */}
-        <div
-          className="article-body magazine-drop-cap"
-          dangerouslySetInnerHTML={{
-            __html: processArticleHtml(article.content, article.content_kind === "sponsored"),
-          }}
-        />
-        <ArticleAuthorFooter article={article} />
-      </div>
+      <ArticleContent article={article} {...content} className="mt-10 pb-8" bodyClassName="magazine-drop-cap" />
     </article>
   );
 }
